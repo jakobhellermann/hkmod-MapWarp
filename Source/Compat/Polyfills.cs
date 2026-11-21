@@ -27,8 +27,6 @@ namespace System.Runtime.CompilerServices {
 }
 #endif
 
-// From 1.3.1.5 on the Modding API bakes these into Assembly-CSharp. Public like the BCL types, so tuples stay
-// usable in non-private signatures.
 #if HK1221
 namespace System {
     // https://learn.microsoft.com/en-us/dotnet/api/system.valuetuple-2
@@ -73,6 +71,65 @@ namespace UnityEngine {
         public static bool TryGetComponent<T>(this Component self, out T component) where T : Component {
             component = self.GetComponent<T>();
             return component != null;
+        }
+    }
+}
+#endif
+
+#if !HK1512620
+namespace UnityEngine {
+    // https://docs.unity3d.com/ScriptReference/FindObjectsInactive.html
+    public enum FindObjectsInactive {
+        Exclude,
+        Include,
+    }
+
+    // https://docs.unity3d.com/ScriptReference/FindObjectsSortMode.html
+    public enum FindObjectsSortMode {
+        None,
+    }
+
+    internal static class ObjectPolyfill {
+        extension(Object) {
+            // https://docs.unity3d.com/ScriptReference/Object.FindObjectsByType.html
+            public static T[] FindObjectsByType<T>(FindObjectsSortMode sortMode) where T : Object
+                => Object.FindObjectsOfType<T>();
+
+            public static T[] FindObjectsByType<T>(FindObjectsInactive findObjectsInactive, FindObjectsSortMode sortMode)
+                where T : Object {
+                var includeInactive = findObjectsInactive == FindObjectsInactive.Include;
+#if HK1578
+                return Object.FindObjectsOfType<T>(includeInactive);
+#else
+                // FindObjectsOfType got its includeInactive overload in Unity 2020
+                return includeInactive ? Resources.FindObjectsOfTypeAll<T>() : Object.FindObjectsOfType<T>();
+#endif
+            }
+
+            // https://docs.unity3d.com/ScriptReference/Object.FindFirstObjectByType.html
+            public static T FindFirstObjectByType<T>() where T : Object
+                => Object.FindObjectOfType<T>();
+        }
+    }
+}
+#endif
+
+// Rigidbody2D.bodyType arrived in Unity 5.5.
+#if HK1221
+namespace UnityEngine {
+    // https://docs.unity3d.com/ScriptReference/RigidbodyType2D.html
+    public enum RigidbodyType2D {
+        Dynamic,
+        Kinematic,
+    }
+
+    internal static class Rigidbody2DPolyfill {
+        extension(Rigidbody2D rigidbody) {
+            // https://docs.unity3d.com/ScriptReference/Rigidbody2D-bodyType.html
+            public RigidbodyType2D bodyType {
+                get => rigidbody.isKinematic ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
+                set => rigidbody.isKinematic = value == RigidbodyType2D.Kinematic;
+            }
         }
     }
 }

@@ -40,7 +40,7 @@ internal static class MapUtil {
     // Only the rooms that are loadable scenes.
     internal static IEnumerable<(string name, SpriteRenderer sr)> Rooms(GameMap map, bool includeInactive) {
         foreach (var entry in RoomSprites(map, includeInactive))
-            if (UnityCompat.IsLoadableScene(entry.name))
+            if (GameCompat.IsLoadableScene(entry.name))
                 yield return entry;
     }
 

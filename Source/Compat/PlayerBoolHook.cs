@@ -4,11 +4,11 @@ using Modding;
 
 namespace MapWarp.Compat;
 
-/// v42 passes the hook only the field name and treats a result differing from PlayerData's own value as an override.
 internal static class PlayerBoolHook {
     private static readonly Dictionary<Func<string, bool, bool>, Delegate> proxies = new();
 
     internal static void Add(Func<string, bool, bool> hook) {
+        // v42 passes the hook only the field name
 #if HK1221
         GetBoolProxy proxy = name => hook(name, PlayerData.instance.GetBoolInternal(name));
         ModHooks.Instance.GetPlayerBoolHook += proxy;

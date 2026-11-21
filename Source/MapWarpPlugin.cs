@@ -2,6 +2,7 @@ using System.Reflection;
 using JetBrains.Annotations;
 using MapWarp.Toasts;
 using Modding;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 using MapWarp.Compat;
@@ -39,9 +40,9 @@ public partial class MapWarpPlugin : ModBase, ITogglableMod {
         CompassAlways.Uninstall();
 
         MapRoomBorders.Cleanup();
-        foreach (var c in UnityCompat.FindAll<UpdateDriver>(includeInactive: true))
+        foreach (var c in Object.FindObjectsByType<UpdateDriver>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             Object.Destroy(c);
-        foreach (var c in UnityCompat.FindAll<ToastManager>(includeInactive: true))
+        foreach (var c in Object.FindObjectsByType<ToastManager>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             Object.Destroy(c.gameObject);
 
         Logging.Info($"Plugin {Name} has been unloaded!");

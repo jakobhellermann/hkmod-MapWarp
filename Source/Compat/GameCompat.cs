@@ -1,16 +1,15 @@
+using System.Collections.Generic;
+using System.IO;
 using GlobalEnums;
 using UnityEngine;
 
 namespace MapWarp.Compat;
 
 internal static class GameCompat {
-    /// Undoes what opening the inventory did to the running game. Only 1.5.12620 pauses and freezes there, so on
-    /// older versions there is nothing to undo.
+    /// Undoes whatever opening inventory does to the game. HK 1.5.12620 freezes, older patches don't.
     internal static void EndInventoryPause() {
 #if HK1512620
-        // SetIsInventoryOpen(true) -> SetPausedState(true) -> SetTimeScale(0). The FSM undoes that in Regain Control,
-        // but forcing the close and starting the scene transition in the same frame loses it and the world stays
-        // frozen, so do it ourselves once the teleport has landed.
+        // SetIsInventoryOpen(true) -> SetPausedState(true) -> SetTimeScale(0).
         GameManager.instance.SetIsInventoryOpen(false);
 
         // Opening the inventory renders the world into a texture, disables the camera and shows the texture on the
@@ -34,8 +33,6 @@ internal static class GameCompat {
         // 1.2.2.1 has no SceneLoadInfo; ChangeToScene is what WarpToDreamGate itself goes through.
         gm.ChangeToScene(targetScene, "dreamGate", 0f);
 #else
-        // PreventCameraFadeOut: the dreamGate entry path never sends "SCENE FADE IN", so allowing the fade-out would
-        // leave the screen black. Suppressing it (a hard cut) matches what DebugMod/PreciseSavestates do for dreamGate.
         gm.BeginSceneTransition(new GameManager.SceneLoadInfo {
             SceneName = targetScene,
             HeroLeaveDirection = GatePosition.unknown,
@@ -46,6 +43,31 @@ internal static class GameCompat {
         });
 #endif
     }
+
+#if HK1221
+    // Unity 5.4 has no SceneUtility to map build indices back to scene names, so ask per name.
+    // Cached because this runs for every room on every frame a map is open.
+    private static readonly Dictionary<string, bool> loadable = new();
+
+    internal static bool IsLoadableScene(string sceneName) {
+        if (loadable.TryGetValue(sceneName, out var known)) return known;
+
+        var result = Application.CanStreamedLevelBeLoaded(sceneName);
+        loadable[sceneName] = result;
+        return result;
+    }
+#else
+    internal static bool IsLoadableScene(string sceneName) => BuildScenes.Contains(sceneName);
+
+    private static HashSet<string> BuildScenes => field ??= CollectBuildScenes();
+
+    private static HashSet<string> CollectBuildScenes() {
+        var scenes = new HashSet<string>();
+        for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings; i++)
+            scenes.Add(Path.GetFileNameWithoutExtension(UnityEngine.SceneManagement.SceneUtility.GetScenePathByBuildIndex(i)));
+        return scenes;
+    }
+#endif
 
     /// 1.2.2.1 has no next-area name plates on the quick map.
     internal static void HideNextAreaDisplays(GameMap map) {

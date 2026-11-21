@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
-
-using MapWarp.Compat;
+using Object = UnityEngine.Object;
 
 namespace MapWarp;
 
@@ -29,7 +28,7 @@ internal static class MapLifecycle {
     internal static void Dispatch() {
         try {
             // A map created before the plugin initialized never went through the hooks above.
-            if (!Current) Current = UnityCompat.FindFirst<GameMap>();
+            if (!Current) Current = Object.FindFirstObjectByType<GameMap>();
             MapRoomBorders.Rebuild();
             UpdateDriver.Install();
         } catch (Exception e) {
@@ -86,7 +85,7 @@ internal sealed class UpdateDriver : MonoBehaviour {
 
     internal static void Install() {
         // Dispatch runs on every map (re)init; replace instead of stacking a second driver.
-        foreach (var old in UnityCompat.FindAll<UpdateDriver>(includeInactive: true))
+        foreach (var old in Object.FindObjectsByType<UpdateDriver>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             Destroy(old);
         // Null until _GameCameras awoke; the next GameMap lifecycle event retries.
         var cam = GameCameras.instance ? GameCameras.instance.hudCamera : null;
