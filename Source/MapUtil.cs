@@ -50,7 +50,7 @@ internal static class MapUtil {
         foreach (var (name, sr) in Rooms(map, includeInactive: true))
             if (name == sceneName)
                 return sr.color with { a = 1f };
-        
+
         return Color.white;
     }
 

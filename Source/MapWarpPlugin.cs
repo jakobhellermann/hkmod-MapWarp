@@ -29,7 +29,7 @@ public partial class MapWarpPlugin : ModBase, ITogglableMod {
 
         // For hot-reloading
         MapLifecycle.Dispatch();
-        
+
         Logging.Info($"Plugin {Name} has loaded!");
     }
 

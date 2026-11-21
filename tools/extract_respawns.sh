@@ -25,19 +25,19 @@ trap 'rm -rf "$TMP"' EXIT
 # The MonoScripts live in globalgamemanagers.assets. Its own file also references them from objects without a
 # GameObject (which `go` can't deref), so skip it as a referrer.
 ref() {
-    "$RABEX" --steam-game "$GAME" file globalgamemanagers.assets object "$1" \
-        references --exclude globalgamemanagers cat --jq "$2"
+	"$RABEX" --steam-game "$GAME" file globalgamemanagers.assets object "$1" \
+		references --exclude globalgamemanagers cat --jq "$2"
 }
 
 echo "extracting (this scans every scene, takes a while)..." >&2
 # A marker's world position is its GameObject's Transform world position.
-ref HazardRespawnMarker '{scene:._scene, p:(go|transform|world_position)}' | jq -sc . > "$TMP/hrm.json"
+ref HazardRespawnMarker '{scene:._scene, p:(go|transform|world_position)}' | jq -sc . >"$TMP/hrm.json"
 # A TransitionPoint's respawn is its respawnMarker's position, or its own when it has none.
-ref TransitionPoint '{scene:._scene, p:(if (.respawnMarker.path_id // 0) == 0 then go else (.respawnMarker|deref|go) end | transform | world_position)}' | jq -sc . > "$TMP/tp.json"
+ref TransitionPoint '{scene:._scene, p:(if (.respawnMarker.path_id // 0) == 0 then go else (.respawnMarker|deref|go) end | transform | world_position)}' | jq -sc . >"$TMP/tp.json"
 # Per-scene size to normalize against (= GameManager.GetSceneWidth/Height).
-ref tk2dTileMap '{scene:._scene, w:.width, h:.height}' | jq -sc . > "$TMP/tm.json"
+ref tk2dTileMap '{scene:._scene, w:.width, h:.height}' | jq -sc . >"$TMP/tm.json"
 # The scenes whose _SceneManager FSM calls GameMap.SetManualTilemap keep their rect in that FSM's float variables.
-ref PlayMakerFSM 'select(tostring | contains("SetManualTilemap")) | {scene:._scene, vars:[.fsm.variables.floatVariables[]? | {(.name): .value}] | add}' | jq -sc . > "$TMP/manual.json"
+ref PlayMakerFSM 'select(tostring | contains("SetManualTilemap")) | {scene:._scene, vars:[.fsm.variables.floatVariables[]? | {(.name): .value}] | add}' | jq -sc . >"$TMP/manual.json"
 
 python3 - "$TMP" "$OUT" <<'PY'
 import json, sys, collections
