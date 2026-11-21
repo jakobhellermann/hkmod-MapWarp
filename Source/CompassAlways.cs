@@ -7,8 +7,7 @@ internal static class CompassAlways {
     private static bool positioningCompass;
 
     internal static void Install() {
-        Hooks.Add(typeof(GameMap), nameof(GameMap.PositionCompass),
-            (Action<Action<GameMap, bool>, GameMap, bool>)PositionCompass);
+        Hooks.Add(typeof(GameMap), nameof(GameMap.PositionCompass), PositionCompass);
         PlayerBoolHook.Add(GetBool);
     }
 

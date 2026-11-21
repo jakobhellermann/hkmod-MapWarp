@@ -23,13 +23,13 @@ internal sealed class MapUnlock : IDisposable {
 
         return new MapUnlock(bools, saved);
 #else
-        return new MapUnlock([], []);
+        return new([], []);
 #endif
     }
 
     public void Dispose() {
         var pd = PlayerData.instance;
-        for (var i = 0; i < bools.Length; i++)
+        for (int i = 0; i < bools.Length; i++)
             pd.SetBoolInternal(bools[i], saved[i]);
     }
 }

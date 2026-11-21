@@ -14,7 +14,8 @@ internal static class HeroSceneEntry {
                 orig(self, additiveGateSearch);
             }));
 #else
-        Hooks.Add(typeof(GameManager), "PositionHeroAtSceneEntrance",
+        Hooks.Add(typeof(GameManager),
+            "PositionHeroAtSceneEntrance",
             (Action<Action<GameManager>, GameManager>)((orig, self) => {
                 orig(self);
                 handler(self);
@@ -31,7 +32,8 @@ internal static class HeroSceneEntry {
                 handler(self);
             }));
 #else
-        Hooks.Add(typeof(HeroController), "FinishedEnteringScene",
+        Hooks.Add(typeof(HeroController),
+            "FinishedEnteringScene",
             (Action<Action<HeroController, bool, bool>, HeroController, bool, bool>)(
                 (orig, self, setHazardMarker, preventRunBob) => {
                     orig(self, setHazardMarker, preventRunBob);

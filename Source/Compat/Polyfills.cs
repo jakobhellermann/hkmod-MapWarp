@@ -1,4 +1,3 @@
-
 // ReSharper disable CheckNamespace
 
 #if !NETSTANDARD2_1

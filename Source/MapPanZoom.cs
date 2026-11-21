@@ -27,18 +27,19 @@ internal static class MapPanZoom {
     }
 
     internal static void DrawPreview(Camera cam) {
-        var room = MapTeleport.PreviewRoom;
+        string? room = MapTeleport.PreviewRoom;
         if (room is null or "") return;
 
         DrawRespawnPoints(cam);
 
-        var scale = MapUtil.GuiScale;
+        float scale = MapUtil.GuiScale;
         if (previewStyle == null || !Mathf.Approximately(previewStyleScale, scale)) {
-            var pad = Mathf.RoundToInt(5 * scale);
-            previewStyle = new GUIStyle(GUI.skin.label) {
-                fontSize = Mathf.RoundToInt(13 * scale), fontStyle = FontStyle.Bold,
-                padding = new RectOffset(pad, pad, Mathf.RoundToInt(3 * scale), Mathf.RoundToInt(3 * scale)),
-                richText = true
+            int pad = Mathf.RoundToInt(5 * scale);
+            previewStyle = new(GUI.skin.label) {
+                fontSize = Mathf.RoundToInt(13 * scale),
+                fontStyle = FontStyle.Bold,
+                padding = new(pad, pad, Mathf.RoundToInt(3 * scale), Mathf.RoundToInt(3 * scale)),
+                richText = true,
             };
             previewStyleScale = scale;
         }
@@ -54,7 +55,7 @@ internal static class MapPanZoom {
         var rect = new Rect(mp.x - size.x, Screen.height - mp.y - size.y, size.x, size.y);
 
         var prev = GUI.color;
-        GUI.color = new Color(0f, 0f, 0f, 0.65f);
+        GUI.color = new(0f, 0f, 0f, 0.65f);
         GUI.DrawTexture(rect, Texture2D.whiteTexture);
         GUI.color = prev;
         GUI.Label(rect, content, previewStyle);
@@ -66,17 +67,17 @@ internal static class MapPanZoom {
     private static void DrawRespawnPoints(Camera cam) {
         if (!MapWarpPlugin.Settings.ShowRespawnPoints) return;
 
-        var s = 12f * MapUtil.GuiScale;
+        float s = 12f * MapUtil.GuiScale;
         var prev = GUI.color;
         GUI.color = Color.white;
-        foreach (var (room, b) in MapTeleport.PreviewCandidates) {
+        foreach ((string room, var b) in MapTeleport.PreviewCandidates) {
             if (b.size.x <= 0f || b.size.y <= 0f) continue;
             var points = RespawnPoints.Get(room);
             if (points == null) continue;
             foreach (var p in points) {
                 var world = new Vector3(b.min.x + p.x * b.size.x, b.min.y + p.y * b.size.y, 0f);
                 var g = MapUtil.WorldToGui(cam, world);
-                GUI.DrawTexture(new Rect(g.x - s / 2f, g.y - s / 2f, s, s), DiamondTexture);
+                GUI.DrawTexture(new(g.x - s / 2f, g.y - s / 2f, s, s), DiamondTexture);
             }
         }
 
@@ -86,25 +87,27 @@ internal static class MapPanZoom {
     // Diamond marker (dark border + teal fill) baked into one texture. Border width is measured as the
     // perpendicular distance to the fill edge, so it stays uniform along all four sides (a scaled second
     // diamond would bulge at the tips). Built once.
-    private static Texture2D DiamondTexture => field ??= BuildDiamond(24, borderPx: 3f);
+    private static Texture2D DiamondTexture => field ??= BuildDiamond(24, 3f);
 
     private static Texture2D BuildDiamond(int size, float borderPx) {
         var fill = new Color(0.55f, 0.82f, 0.78f, 0.95f);
         var border = new Color(0f, 0f, 0f, 0.8f);
         const float sqrt2 = 1.4142136f;
 
-        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
-        var c = (size - 1) / 2f;
-        var fillR = c - borderPx * sqrt2; // Manhattan radius of the fill; tips reach the texture edge at c.
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) {
+            filterMode = FilterMode.Bilinear,
+        };
+        float c = (size - 1) / 2f;
+        float fillR = c - borderPx * sqrt2; // Manhattan radius of the fill; tips reach the texture edge at c.
         var px = new Color[size * size];
-        for (var y = 0; y < size; y++)
-        for (var x = 0; x < size; x++) {
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++) {
             // Perpendicular pixels past the fill edge (negative = inside fill).
-            var dp = (Mathf.Abs(x - c) + Mathf.Abs(y - c) - fillR) / sqrt2;
-            var fillCov = Mathf.Clamp01(0.5f - dp);          // 1 inside fill, AA across ~1px
-            var outerCov = Mathf.Clamp01(0.5f - (dp - borderPx)); // fill + border silhouette
+            float dp = (Mathf.Abs(x - c) + Mathf.Abs(y - c) - fillR) / sqrt2;
+            float fillCov = Mathf.Clamp01(0.5f - dp); // 1 inside fill, AA across ~1px
+            float outerCov = Mathf.Clamp01(0.5f - (dp - borderPx)); // fill + border silhouette
             var rgb = Color.Lerp(border, fill, fillCov);
-            px[y * size + x] = new Color(rgb.r, rgb.g, rgb.b, outerCov * Mathf.Lerp(border.a, fill.a, fillCov));
+            px[y * size + x] = new(rgb.r, rgb.g, rgb.b, outerCov * Mathf.Lerp(border.a, fill.a, fillCov));
         }
 
         tex.SetPixels(px);
@@ -138,15 +141,15 @@ internal static class MapPanZoom {
     }
 
     private static void HandleZoom(GameMap map, Camera cam) {
-        var scroll = Input.mouseScrollDelta.y;
+        float scroll = Input.mouseScrollDelta.y;
         if (scroll == 0) return;
 
         // Zoom by scaling the map (camera fixed), composing on the game's own zoom scale.
         var t = map.transform;
         var cursorWorld = MouseWorldPoint(cam);
         var pivotLocal = t.InverseTransformPoint(cursorWorld);
-        var s = Mathf.Clamp(t.localScale.x * (1f + scroll * ZoomSpeed), MinScale, MaxScale);
-        t.localScale = new Vector3(s, s, t.localScale.z);
+        float s = Mathf.Clamp(t.localScale.x * (1f + scroll * ZoomSpeed), MinScale, MaxScale);
+        t.localScale = new(s, s, t.localScale.z);
         // Reposition so the map point under the cursor stays put.
         var worldShift = cursorWorld - t.TransformPoint(pivotLocal);
         var localShift = t.parent.InverseTransformVector(worldShift);

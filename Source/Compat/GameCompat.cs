@@ -33,13 +33,13 @@ internal static class GameCompat {
         // 1.2.2.1 has no SceneLoadInfo; ChangeToScene is what WarpToDreamGate itself goes through.
         gm.ChangeToScene(targetScene, "dreamGate", 0f);
 #else
-        gm.BeginSceneTransition(new GameManager.SceneLoadInfo {
+        gm.BeginSceneTransition(new() {
             SceneName = targetScene,
             HeroLeaveDirection = GatePosition.unknown,
             EntryGateName = "dreamGate",
             EntryDelay = 0f,
             PreventCameraFadeOut = true,
-            WaitForSceneTransitionCameraFade = false
+            WaitForSceneTransitionCameraFade = false,
         });
 #endif
     }
@@ -63,7 +63,7 @@ internal static class GameCompat {
 
     private static HashSet<string> CollectBuildScenes() {
         var scenes = new HashSet<string>();
-        for (var i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings; i++)
+        for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCountInBuildSettings; i++)
             scenes.Add(Path.GetFileNameWithoutExtension(UnityEngine.SceneManagement.SceneUtility.GetScenePathByBuildIndex(i)));
         return scenes;
     }
@@ -73,8 +73,8 @@ internal static class GameCompat {
     internal static void HideNextAreaDisplays(GameMap map) {
 #if !HK1221
         foreach (var display in map.GetComponentsInChildren<MapNextAreaDisplay>(true))
-            foreach (Transform child in display.transform)
-                child.gameObject.SetActive(false);
+        foreach (Transform child in display.transform)
+            child.gameObject.SetActive(false);
 #endif
     }
 }

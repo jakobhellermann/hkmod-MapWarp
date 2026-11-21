@@ -13,7 +13,7 @@ internal static class MapUtil {
     internal static GameObject[] Areas(GameMap map) => [
         map.areaAncientBasin, map.areaCity, map.areaCliffs, map.areaCrossroads, map.areaCrystalPeak,
         map.areaDeepnest, map.areaFogCanyon, map.areaFungalWastes, map.areaGreenpath, map.areaKingdomsEdge,
-        map.areaQueensGardens, map.areaRestingGrounds, map.areaDirtmouth, map.areaWaterways
+        map.areaQueensGardens, map.areaRestingGrounds, map.areaDirtmouth, map.areaWaterways,
     ];
 
     internal static bool AnyAreaActive(GameMap map) {
@@ -47,9 +47,11 @@ internal static class MapUtil {
     internal static Color AreaTint(GameMap? map, string sceneName) {
         if (map == null) return Color.white;
 
-        foreach (var (name, sr) in Rooms(map, includeInactive: true))
+        foreach ((string name, var sr) in Rooms(map, true))
             if (name == sceneName)
-                return sr.color with { a = 1f };
+                return sr.color with {
+                    a = 1f,
+                };
 
         return Color.white;
     }
@@ -58,20 +60,22 @@ internal static class MapUtil {
     // centered on screen with letterbox/pillarbox bars whenever the window aspect differs. Returned as
     // (dx, dy, dw, dh) in screen pixels, bottom-left origin. Reduces to the full screen when aspects match.
     private static (float dx, float dy, float dw, float dh) MapRect(Camera cam) {
-        float sw = Screen.width, sh = Screen.height, a = cam.aspect;
+        float sw = Screen.width,
+            sh = Screen.height,
+            a = cam.aspect;
         if (sw / sh > a) {
-            var dw = sh * a;
+            float dw = sh * a;
             return ((sw - dw) * 0.5f, 0f, dw, sh);
         }
 
-        var dh = sw / a;
+        float dh = sw / a;
         return (0f, (sh - dh) * 0.5f, sw, dh);
     }
 
     // Camera viewport point (0..1, bottom-left) to on-screen pixels (bottom-left origin)
     private static Vector2 ViewportToScreen(Camera cam, Vector3 vp) {
-        var (dx, dy, dw, dh) = MapRect(cam);
-        return new Vector2(dx + vp.x * dw, dy + vp.y * dh);
+        (float dx, float dy, float dw, float dh) = MapRect(cam);
+        return new(dx + vp.x * dw, dy + vp.y * dh);
     }
 
     // World point to on-screen pixels (bottom-left origin). cam.WorldToScreenPoint would return
@@ -83,12 +87,12 @@ internal static class MapUtil {
     // the full screen, while cam.WorldToViewportPoint is relative to the camera's own (narrower) rect.
     internal static Vector2 WorldToOrtho(Camera cam, Vector3 world) {
         var s = WorldToScreen(cam, world);
-        return new Vector2(s.x / Screen.width, s.y / Screen.height);
+        return new(s.x / Screen.width, s.y / Screen.height);
     }
 
     // World point to OnGUI coordinates (top-left origin), letterbox-corrected.
     internal static Vector2 WorldToGui(Camera cam, Vector3 world) {
         var s = WorldToScreen(cam, world);
-        return new Vector2(s.x, Screen.height - s.y);
+        return new(s.x, Screen.height - s.y);
     }
 }

@@ -37,7 +37,7 @@ public class ToastManager : MonoBehaviour {
 
     [PublicAPI]
     public static void Toast(object? message) {
-        var text = message?.ToString() ?? "null";
+        string text = message?.ToString() ?? "null";
         Logging.Info($"Toast: {text}");
         instance?.AddToastMessage(text);
     }
@@ -60,8 +60,8 @@ public class ToastManager : MonoBehaviour {
         var rt = toastText.GetComponent<RectTransform>();
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
-        rt.offsetMin = new Vector2(0, 10);
-        rt.offsetMax = new Vector2(-10, 0);
+        rt.offsetMin = new(0, 10);
+        rt.offsetMax = new(-10, 0);
 
         instance = this;
     }
@@ -76,7 +76,7 @@ public class ToastManager : MonoBehaviour {
             // every frame otherwise (the predicate captures `now`).
             if (toasts.Count == 0 && !toastsDirty) return;
 
-            var now = Now;
+            float now = Now;
             toastsDirty |= toasts.RemoveAll(toast => now - toast.StartTime > MaxToastAge) > 0;
             RefreshMaxToastCount();
             if (toastsDirty) {
@@ -92,18 +92,18 @@ public class ToastManager : MonoBehaviour {
         RefreshMaxToastCount();
         if (maxToastCount == 0) maxToastCount = 1;
         if (toasts.Count >= maxToastCount) toasts.RemoveAt(0);
-        toasts.Add(new ToastMessage(Now, message));
+        toasts.Add(new(Now, message));
         toastsDirty = true;
     }
 
     private int ComputeMaxToastCount() {
         var font = toastText.font;
-        var lineHeight = font.lineHeight * ((float)toastText.fontSize / font.fontSize) * toastText.lineSpacing;
+        float lineHeight = font.lineHeight * ((float)toastText.fontSize / font.fontSize) * toastText.lineSpacing;
         return Mathf.Max(1, Mathf.FloorToInt(canvasRt.rect.height * 0.9f / lineHeight));
     }
 
     private void RefreshMaxToastCount() {
-        var h = canvasRt.rect.height;
+        float h = canvasRt.rect.height;
         if (h == lastKnownCanvasHeight) return;
         lastKnownCanvasHeight = h;
         maxToastCount = ComputeMaxToastCount();
