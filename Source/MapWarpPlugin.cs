@@ -18,7 +18,6 @@ public partial class MapWarpPlugin : ModBase, ITogglableMod {
         base.Initialize();
 
         Logging.Init(this);
-        RosettaPlatformFix.Apply();
 
         MapLifecycle.Install();
         MapTeleport.Install();
