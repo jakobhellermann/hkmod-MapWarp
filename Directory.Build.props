@@ -1,4 +1,9 @@
 <Project>
+    <!-- the default build target if not overridden in HollowKnightPath.props -->
+    <PropertyGroup Condition="'$(TargetFramework)' == '' And '$(CI)' != 'true' And '$(_IsPacking)' != 'true'"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
+    <!-- Optional local game paths to copy the mod to on build. The file should be gitignored, an example can be found at HollowKnightPath.props.example. -->
+    <Import Condition="Exists('$(MSBuildThisFileDirectory)HollowKnightPath.props')" Project="$(MSBuildThisFileDirectory)HollowKnightPath.props"/>
+
     <PropertyGroup>
         <!-- These properties will control the generated plugin info and Thunderstore manifest. -->
         <!--

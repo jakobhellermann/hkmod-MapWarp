@@ -10,7 +10,7 @@
     -->
 
     <PropertyGroup>
-        <GameLibsPackageVersion Condition="'$(GameLibsPackageVersion)' == ''">1.0.1</GameLibsPackageVersion>
+        <GameLibsPackageVersion Condition="'$(GameLibsPackageVersion)' == ''">1.0.3</GameLibsPackageVersion>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(TargetFramework)' == 'hk1221'">
@@ -19,7 +19,6 @@
         <TargetFrameworkIdentifier>.NETFramework</TargetFrameworkIdentifier>
         <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
         <ModsLayout>flat</ModsLayout>
-        <NoUnityModules>true</NoUnityModules>
         <RepackDependencies>true</RepackDependencies>
     </PropertyGroup>
     <PropertyGroup Condition="'$(TargetFramework)' == 'hk1315'">
@@ -28,7 +27,6 @@
         <TargetFrameworkIdentifier>.NETFramework</TargetFrameworkIdentifier>
         <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
         <ModsLayout>subdirectory</ModsLayout>
-        <NoUnityModules>true</NoUnityModules>
     </PropertyGroup>
     <PropertyGroup Condition="'$(TargetFramework)' == 'hk1432'">
         <HollowKnightVersion>1.4.3.2</HollowKnightVersion>
@@ -54,6 +52,10 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(HollowKnightVersion)' != ''">
+        <DefineConstants Condition="$([MSBuild]::VersionLessThanOrEquals('$(HollowKnightVersion)', '1.2.2.1'))">$(DefineConstants);HK1221_OR_OLDER</DefineConstants>
+        <DefineConstants Condition="$([MSBuild]::VersionLessThanOrEquals('$(HollowKnightVersion)', '1.3.1.5'))">$(DefineConstants);HK1315_OR_OLDER</DefineConstants>
+        <DefineConstants Condition="$([MSBuild]::VersionLessThanOrEquals('$(HollowKnightVersion)', '1.4.3.2'))">$(DefineConstants);HK1432_OR_OLDER</DefineConstants>
+        <DefineConstants Condition="$([MSBuild]::VersionLessThanOrEquals('$(HollowKnightVersion)', '1.5.78.11833'))">$(DefineConstants);HK1578_OR_OLDER</DefineConstants>
         <TargetFrameworkMoniker>$(TargetFrameworkIdentifier),Version=$(TargetFrameworkVersion)</TargetFrameworkMoniker>
         <!-- define constant like HK1221 -->
         <DefineConstants>$(DefineConstants);$(TargetFramework.ToUpper())</DefineConstants>

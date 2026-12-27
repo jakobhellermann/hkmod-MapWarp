@@ -1,5 +1,5 @@
 <Project>
-    <Target Name="Repack" AfterTargets="PostBuildEvent" BeforeTargets="CopyMod" Condition="'$(RepackDependencies)' == 'true'">
+    <Target Name="Repack" AfterTargets="PostBuildEvent" BeforeTargets="PackageMod;CopyMod" Condition="'$(RepackDependencies)' == 'true'">
         <ItemGroup>
             <RepackInput Include="$(TargetPath)"/>
             <RepackInput Include="$(TargetDir)MonoMod.*.dll;$(TargetDir)Mono.Cecil*.dll"/>

@@ -1,8 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <!--
-    Imports hollow knight path properties only if present in order to allow CI builds. The file should be gitignored.
-    -->
-    <Import Condition="Exists('HollowKnightPath.props')" Project="HollowKnightPath.props"/>
     <Import Project="HollowKnight.TargetFrameworks.props"/>
 
     <PropertyGroup>
@@ -37,25 +33,19 @@
         <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.46" PrivateAssets="all"/>
     </ItemGroup>
 
-    <PropertyGroup Condition="Exists('$(ManagedDir)')">
+    <PropertyGroup Condition="'$(ModsDir)' != ''">
+        <ModsBaseDir>$([System.IO.Path]::GetDirectoryName('$(ModsDir)'))</ModsBaseDir>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(UseLocalGameAssemblies)' == 'true'">
         <ExcludeAssetsIfLocalReference>compile</ExcludeAssetsIfLocalReference>
     </PropertyGroup>
-    <Target Name="ValidateManagedDir" BeforeTargets="BeforeBuild">
-        <Error Condition="'$(ManagedDir)' != '' And !Exists('$(ManagedDir)')" Text="ManagedDir '$(ManagedDir)' does not exist."/>
+    <Target Name="ValidateLocalGameAssemblies" BeforeTargets="BeforeBuild" Condition="'$(UseLocalGameAssemblies)' == 'true'">
+        <Error Condition="'$(ModsDir)' == ''" Text="UseLocalGameAssemblies needs ModsDir to find the game's Managed folder"/>
+        <Error Condition="'$(ModsDir)' != '' And !Exists('$(ModsBaseDir)')" Text="Game folder '$(ModsBaseDir)' does not exist"/>
     </Target>
-    <ItemGroup Condition="Exists('$(ManagedDir)')">
-        <LocalReferences Include="Assembly-CSharp;PlayMaker"/>
-        <LocalReferences Include="MonoMod.RuntimeDetour;MonoMod.Utils;Mono.Cecil" Condition="'$(RepackDependencies)' != 'true'"/>
-        <LocalReferences Include="UnityEngine;UnityEngine.UI"/>
-        <LocalReferences
-                Include="UnityEngine.CoreModule;UnityEngine.IMGUIModule;UnityEngine.Physics2DModule;UnityEngine.TextRenderingModule;UnityEngine.UIModule"
-                Condition="'$(NoUnityModules)' != 'true'"
-        />
-        <!-- On 1.4.3.2 Input is still part of UnityEngine.CoreModule and there is no separate module. -->
-        <LocalReferences Include="UnityEngine.InputLegacyModule" Condition="'$(NoUnityModules)' != 'true' And '$(TargetFramework)' != 'hk1432'"/>
-        <!-- Only shipped from 1.5.12620 on. System.ValueTuple: the game has 4.0.3.0, the netstandard2.1 reference pack 4.0.2.0, so MSB3277 fires without it. -->
-        <LocalReferences Include="TeamCherry.TK2D;MonoMod.Backports;System.ValueTuple" Condition="'$(TargetFramework)' == 'hk1512620'"/>
-        <Reference Include="@(LocalReferences->'$(ManagedDir)/%(Identity).dll')" Private="false"/>
+    <ItemGroup Condition="'$(UseLocalGameAssemblies)' == 'true'">
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all"/>
+        <Reference Include="@(GameLibsAssembly->'$(ModsBaseDir)/%(Identity).dll')" Private="false"/>
     </ItemGroup>
 
     <ItemGroup>
@@ -64,12 +54,32 @@
         <EmbeddedResource Include="data/mapwarp_respawns.bin"/>
     </ItemGroup>
 
-    <Target Name="CopyMod" AfterTargets="PostBuildEvent" Condition="'$(ModsDir)' != '' And Exists('$(ModsDir)')">
+    <Target Name="PackageMod" AfterTargets="PostBuildEvent">
+        <ItemGroup>
+            <Binaries Include="$(TargetPath)" LocalDir="/"/>
+            <Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/"/>
+        </ItemGroup>
+
         <PropertyGroup>
-            <ModInstallDir Condition="'$(ModsLayout)' == 'flat'">$(ModsDir)</ModInstallDir>
-            <ModInstallDir Condition="'$(ModsLayout)' == 'subdirectory'">$(ModsDir)/$(AssemblyTitle)</ModInstallDir>
+            <ExportName>$(AssemblyTitle)-$(TargetFramework)</ExportName>
         </PropertyGroup>
-        <Error Condition="'$(ModInstallDir)' == ''" Text="No Mods layout known for $(TargetFramework)."/>
-        <Copy SourceFiles="$(TargetPath);$(TargetDir)/$(TargetName).pdb" DestinationFolder="$(ModInstallDir)"/>
+
+        <MakeDir Directories="out"/>
+
+        <RemoveDir Directories="$(IntermediateOutputPath)/$(ExportName)"/>
+        <Copy SourceFiles="@(Binaries)" DestinationFolder="$(IntermediateOutputPath)/$(ExportName)/%(Binaries.LocalDir)"/>
+
+        <ZipDirectory SourceDirectory="$(IntermediateOutputPath)/$(ExportName)" DestinationFile="out/$(ExportName).zip" Overwrite="true"/>
+        <RemoveDir Directories="$(IntermediateOutputPath)/$(ExportName)"/>
+    </Target>
+
+    <Target Name="CopyMod" AfterTargets="PostBuildEvent" Condition="'$(ModsDir)' != ''">
+        <PropertyGroup>
+            <ModInstallDir>$(ModsDir)/$(AssemblyTitle)</ModInstallDir>
+            <ModInstallDir Condition="'$(ModsLayout)' == 'flat'">$(ModsDir)</ModInstallDir>
+        </PropertyGroup>
+        <Error Condition="!Exists('$(ModsBaseDir)')" Text="Game folder '$(ModsBaseDir)' does not exist"/>
+        <Message Importance="high" Text="Copying mod files to $(ModInstallDir)"/>
+        <Copy SourceFiles="@(Binaries)" DestinationFolder="$(ModInstallDir)/%(Binaries.LocalDir)"/>
     </Target>
 </Project>
