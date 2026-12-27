@@ -18,9 +18,6 @@
 
         <!-- Shortens and anonymizes paths in debug symbols relative to the project directory. Breakpoints will not work, however. -->
         <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/</PathMap>
-
-        <PackageReadmeFile>README.md</PackageReadmeFile>
-        <RepositoryUrl>https://github.com/jakobhellermann/hkmod-MapWarp</RepositoryUrl>
     </PropertyGroup>
 
     <ItemGroup>
@@ -49,7 +46,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Include="README.md" Pack="True" PackagePath="README.md"/>
         <!-- Offline-generated map data for every room (tools/extract_respawns.sh). -->
         <EmbeddedResource Include="data/mapwarp_respawns.bin"/>
     </ItemGroup>
