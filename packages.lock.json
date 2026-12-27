@@ -153,7 +153,7 @@
         "type": "Direct",
         "requested": "[1.0.3-hollowknight.1.5.78.11833.api77, 1.0.3-hollowknight.1.5.78.11833.api77]",
         "resolved": "1.0.3-hollowknight.1.5.78.11833.api77",
-        "contentHash": "6v/Qb6rGMCtSYkszuPYQSUyAE3LTx7LbD74qngRQyAd578hKJSqVisUwJqBlzwm5t1BCHzI23yi+Udxyxhkntg=="
+        "contentHash": "PxG1nGhdINjG8mPq78jpUBHNB12pL3zk/7rFjf8VHeWmnCkORk9GpGoPduqgF3NoCTqEZpktjkHH7xQNy1/JJw=="
       },
       "Microsoft.NETFramework.ReferenceAssemblies": {
         "type": "Direct",
@@ -190,7 +190,7 @@
         "type": "Direct",
         "requested": "[1.0.3-hollowknight.1.5.12620.api78, 1.0.3-hollowknight.1.5.12620.api78]",
         "resolved": "1.0.3-hollowknight.1.5.12620.api78",
-        "contentHash": "8sQjvMdals1h3XbJwzFtR7qt7dd6eM32ufSSDPNieoRzStBoz/y3kisEu/bfeZlWmUQ8dDoHz490ToqayrDnbQ=="
+        "contentHash": "E6iWkIHdD8VK9VhHCN0185RbKhILJ9FN5ENxBmz1fSOIi4wPUEmYymxyE0OzftqzQttUgi95KeoSkWNJyHdU1g=="
       },
       "Microsoft.Unity.Analyzers": {
         "type": "Direct",
