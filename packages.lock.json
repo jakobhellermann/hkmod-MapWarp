@@ -40,6 +40,12 @@
   "hk1315": {
     "framework": ".NETFramework,Version=v3.5",
     "dependencies": {
+      "BepInEx.AssemblyPublicizer.MSBuild": {
+        "type": "Direct",
+        "requested": "[0.4.3, )",
+        "resolved": "0.4.3",
+        "contentHash": "Z8Qs3JTTHZG1q0DCqY+HFJ8xp92tkEXWyQ7roeWgUvn20tjv0ZNfAdyy13XrRS1jeEoN/weJc81747TbvvwaDg=="
+      },
       "HollowKnight.GameLibs": {
         "type": "Direct",
         "requested": "[1.0.3-hollowknight.1.3.1.5.api74hksr, 1.0.3-hollowknight.1.3.1.5.api74hksr]",

@@ -40,8 +40,10 @@
         <Error Condition="'$(ModsDir)' == ''" Text="UseLocalGameAssemblies needs ModsDir to find the game's Managed folder"/>
         <Error Condition="'$(ModsDir)' != '' And !Exists('$(ModsBaseDir)')" Text="Game folder '$(ModsBaseDir)' does not exist"/>
     </Target>
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" ExcludeAssets="compile;runtime"/>
+    </ItemGroup>
     <ItemGroup Condition="'$(UseLocalGameAssemblies)' == 'true'">
-        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all"/>
         <Reference Include="@(GameLibsAssembly->'$(ModsBaseDir)/%(Identity).dll')" Private="false"/>
     </ItemGroup>
 
